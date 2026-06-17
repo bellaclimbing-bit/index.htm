@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bella's Study Portal</title>
+    <style>
+        :root {
+            --bg-color: #0f0f1a;
+            --card-bg: #1a1a2e;
+            --accent-color: #6c5ce7;
+            --text-color: #ffffff;
+            --text-secondary: #a0a0b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 40px;
+        }
+
+        /* Navbar */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #252542;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-color);
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .search-bar {
+            width: 300px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #3b3b5e;
+            background-color: var(--bg-color);
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 8px rgba(108, 92, 231, 0.5);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: var(--text-secondary);
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #252542;
+            text-align: center;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-color);
+        }
+
+        .game-thumbnail {
+            width: 100%;
+            height: 140px;
+            background-color: #2b2b40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .game-title {
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-transform: capitalize;
+        }
+
+        /* Game Modal/Player Overlay */
+        .game-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 10, 20, 0.95);
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .overlay-header {
+            background-color: var(--card-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .close-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .close-btn:hover {
+            background-color: #5649c0;
+        }
+
+        .iframe-container {
+            flex-grow: 1;
+            width: 100%;
+            height: calc(100% - 60px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header>
+        <div class="logo">Bella's<span>Games</span></div>
+        <input type="text" id="search" class="search-bar" placeholder="Search games...">
+    </header>
+
+    <!-- Main Content Section -->
+    <div class="container">
+        <h2>Trending Games</h2>
+        <div class="games-grid" id="gamesGrid">
+            <!-- Games will be injected dynamically via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Full-Screen Game Player Overlay -->
+    <div class="game-overlay" id="gameOverlay">
+        <div class="overlay-header">
+            <h3 id="overlayTitle">Game Title</h3>
+            <button class="close-btn" onclick="closeGame()">Back to Home</button>
+        </div>
+        <div class="iframe-container">
+            <iframe id="gameIframe" src="" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        // List of games using public web project mirrors
+        const games = [
+            {
+                title: "Subway Surfers",
+                emoji: "🏃",
+                url: "https://github.io"
+            },
+            {
+                title: "Crossy Road",
+                emoji: "🐔",
+                url: "https://abinbins.github.io/a/crossy-road/"
+            },
+            {
+                title: "Slope",
+                emoji: "🟢",
+                url: "https://mathandreadinghelp.org"
+            },
+            {
+                title: "Retro Bowl",
+                emoji: "🏈",
+                url: "https://github.io"
+            },
+            {
+                title: "Tunnel Rush",
+                emoji: "🌀",
+                url: "https://github.io"
+            },
+            {
+                title: "Minecraft Classic",
+                emoji: "🧱",
+                url: "https://minecraft.net"
+            }
+        ];
+
+        const gamesGrid = document.getElementById('gamesGrid');
+        const searchInput = document.getElementById('search');
+        const gameOverlay = document.getElementById('gameOverlay');
+        const gameIframe = document.getElementById('gameIframe');
+        const overlayTitle = document.getElementById('overlayTitle');
+
+        // Function to render the game cards onto the page
+        function displayGames(gamesList) {
+            gamesGrid.innerHTML = '';
+            
+            if(gamesList.length === 0) {
+                gamesGrid.innerHTML = '<p style="color: var(--text-secondary)">No games found.</p>';
+                return;
+            }
+
+            gamesList.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.onclick = () => launchGame(game.title, game.url);
+
+                card.innerHTML = `
+                    <div class="game-thumbnail">${game.emoji}</div>
+                    <div class="game-title">${game.title}</div>
+                `;
+                gamesGrid.appendChild(card);
+            });
+        }
+
+        // Open the player window and load the game iframe
+        function launchGame(title, url) {
+            overlayTitle.innerText = title;
+            gameIframe.src = url;
+            gameOverlay.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Stop background scrolling
+        }
+
+        // Close the game player window and clear the frame source
+        function closeGame() {
+            gameOverlay.style.display = 'none';
+            gameIframe.src = '';
+            document.body.style.overflow = 'auto'; // Enable scrolling again
+        }
+
+        // Real-time search filter functionality
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredGames = games.filter(game => 
+                game.title.toLowerCase().includes(searchTerm)
+            );
+            displayGames(filteredGames);
+        });
+
+        // Initialize grid on page load
+        displayGames(games);
+    </script>
+</body>
+</html>
